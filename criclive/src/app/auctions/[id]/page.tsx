@@ -1,250 +1,213 @@
-'use client';
+import Link from 'next/link'
+import { auth } from '@/lib/auth'
+import Button from '@/components/ui/Button'
+import connectToDatabase from '@/lib/db/mongodb'
+import Auction from '@/models/Auction'
+import { notFound } from 'next/navigation'
 
-import { useState, useEffect } from 'react';
-import { Clock, Users, Hammer, ArrowLeft, DollarSign } from 'lucide-react';
-import Link from 'next/link';
+export default async function AuctionDetailsPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const session = await auth()
 
-interface Bid {
-  id: string;
-  amount: number;
-  bidderName: string;
-  timestamp: string;
-}
-
-interface AuctionItem {
-  id: string;
-  title: string;
-  description: string;
-  startingBid: number;
-  currentBid: number;
-  imageUrl: string;
-  endTime: string;
-  bidCount: number;
-  status: 'upcoming' | 'live' | 'ended';
-  bids: Bid[];
-}
-
-export default function AuctionDetailPage({ params }: { params: { id: string } }) {
-  const [auction, setAuction] = useState<AuctionItem | null>(null);
-  const [bidAmount, setBidAmount] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [timeRemaining, setTimeRemaining] = useState('');
-
-  useEffect(() => {
-    // TODO: Fetch auction details from API
-    const mockAuction: AuctionItem = {
-      id: params.id,
-      title: 'Signed Cricket Bat by Local Legend',
-      description: 'This exclusive cricket bat has been personally signed by our local cricket legend, John Smith. The bat was used during the championship match of 2023 and comes with a certificate of authenticity. Perfect for any cricket enthusiast or collector.',
-      startingBid: 50,
-      currentBid: 75,
-      imageUrl: '/api/placeholder/600/400',
-      endTime: '2024-01-15T20:00:00Z',
-      bidCount: 8,
-      status: 'live',
-      bids: [
-        { id: '1', amount: 75, bidderName: 'CricketFan2024', timestamp: '2024-01-15T19:45:00Z' },
-        { id: '2', amount: 70, bidderName: 'BatCollector', timestamp: '2024-01-15T19:40:00Z' },
-        { id: '3', amount: 65, bidderName: 'CricketFan2024', timestamp: '2024-01-15T19:35:00Z' },
-        { id: '4', amount: 60, bidderName: 'SportsLover', timestamp: '2024-01-15T19:30:00Z' },
-        { id: '5', amount: 55, bidderName: 'CricketFan2024', timestamp: '2024-01-15T19:25:00Z' },
-      ]
-    };
-    
-    setAuction(mockAuction);
-    setLoading(false);
-  }, [params.id]);
-
-  useEffect(() => {
-    if (!auction) return;
-
-    const updateTimeRemaining = () => {
-      const now = new Date();
-      const end = new Date(auction.endTime);
-      const diff = end.getTime() - now.getTime();
-      
-      if (diff <= 0) {
-        setTimeRemaining('Auction Ended');
-        return;
-      }
-      
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-      
-      if (days > 0) {
-        setTimeRemaining(`${days}d ${hours}h ${minutes}m`);
-      } else if (hours > 0) {
-        setTimeRemaining(`${hours}h ${minutes}m ${seconds}s`);
-      } else {
-        setTimeRemaining(`${minutes}m ${seconds}s`);
-      }
-    };
-
-    updateTimeRemaining();
-    const interval = setInterval(updateTimeRemaining, 1000);
-
-    return () => clearInterval(interval);
-  }, [auction]);
-
-  const handlePlaceBid = () => {
-    if (!bidAmount || !auction) return;
-    
-    const amount = parseFloat(bidAmount);
-    if (amount <= auction.currentBid) {
-      alert('Bid must be higher than current bid');
-      return;
-    }
-
-    // TODO: Submit bid to API
-    console.log('Placing bid:', amount);
-    setBidAmount('');
-  };
-
-  const formatTime = (timestamp: string) => {
-    return new Date(timestamp).toLocaleTimeString();
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading auction...</p>
-        </div>
-      </div>
-    );
+  let auction: any = null
+  try {
+    await connectToDatabase()
+    const resolvedParams = await params
+    auction = await Auction.findById(resolvedParams.id)
+      .populate('createdBy', 'name email')
+      .populate('highestBidder', 'name')
+      .populate('bids.bidder', 'name')
+      .lean()
+  } catch (error) {
+    console.error('Error fetching auction:', error)
   }
 
   if (!auction) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Auction not found</h2>
-          <Link href="/auctions" className="text-blue-600 hover:underline">
-            Back to auctions
-          </Link>
-        </div>
-      </div>
-    );
+    notFound()
   }
+
+  const timeRemaining =
+    auction.status === 'live'
+      ? new Date(auction.endTime).getTime() - new Date().getTime()
+      : 0
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Back Button */}
-        <Link 
-          href="/auctions" 
-          className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-6"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Auctions
-        </Link>
+      {/* Header */}
+      <div className="bg-white shadow-sm">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <Link href="/auctions">
+                <Button variant="outline" size="sm">
+                  ← Back to Auctions
+                </Button>
+              </Link>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  {auction.title}
+                </h1>
+                <p className="text-gray-600">
+                  Listed by {auction.createdBy?.name || 'Unknown'}
+                </p>
+              </div>
+            </div>
+            <span
+              className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${
+                auction.status === 'live'
+                  ? 'bg-green-100 text-green-800'
+                  : auction.status === 'upcoming'
+                    ? 'bg-blue-100 text-blue-800'
+                    : auction.status === 'completed'
+                      ? 'bg-gray-100 text-gray-800'
+                      : 'bg-red-100 text-red-800'
+              }`}
+            >
+              {auction.status.toUpperCase()}
+            </span>
+          </div>
+        </div>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left Column - Image and Details */}
-          <div>
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          {/* Main Content */}
+          <div className="lg:col-span-2">
             {/* Image */}
-            <div className="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-              <img
-                src={auction.imageUrl}
-                alt={auction.title}
-                className="w-full h-96 object-cover"
-              />
+            <div className="mb-6 rounded-lg bg-white shadow-sm">
+              <div className="aspect-w-16 aspect-h-9 rounded-t-lg bg-gray-200">
+                <div className="flex h-64 items-center justify-center">
+                  <span className="text-6xl">🏏</span>
+                </div>
+              </div>
+              <div className="p-6">
+                <h2 className="mb-3 text-xl font-semibold">Description</h2>
+                <p className="leading-relaxed text-gray-700">
+                  {auction.description}
+                </p>
+              </div>
             </div>
 
-            {/* Description */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Description</h2>
-              <p className="text-gray-600 leading-relaxed">{auction.description}</p>
+            {/* Bidding History */}
+            <div className="rounded-lg bg-white shadow-sm">
+              <div className="border-b p-6">
+                <h2 className="text-xl font-semibold">Bidding History</h2>
+              </div>
+              <div className="p-6">
+                {auction.bids && auction.bids.length > 0 ? (
+                  <div className="space-y-3">
+                    {auction.bids
+                      .sort(
+                        (a: any, b: any) =>
+                          new Date(b.timestamp).getTime() -
+                          new Date(a.timestamp).getTime()
+                      )
+                      .slice(0, 10)
+                      .map((bid: any, index: number) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between border-b py-2 last:border-b-0"
+                        >
+                          <div>
+                            <p className="font-medium">
+                              {bid.bidder?.name || 'Anonymous'}
+                            </p>
+                            <p className="text-sm text-gray-500">
+                              {new Date(bid.timestamp).toLocaleString()}
+                            </p>
+                          </div>
+                          <p className="text-lg font-semibold text-primary-600">
+                            ${bid.amount}
+                          </p>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <p className="py-8 text-center text-gray-500">
+                    No bids yet. Be the first to bid!
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Right Column - Bidding */}
-          <div className="space-y-6">
-            {/* Auction Info */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h1 className="text-2xl font-bold text-gray-900 mb-4">{auction.title}</h1>
-              
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Current Bid:</span>
-                  <span className="text-3xl font-bold text-green-600">${auction.currentBid}</span>
-                </div>
-                
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Starting Bid:</span>
-                  <span className="text-lg text-gray-700">${auction.startingBid}</span>
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Total Bids:</span>
-                  <span className="text-lg text-gray-700">{auction.bidCount}</span>
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Time Remaining:</span>
-                  <span className="text-lg font-semibold text-red-600">{timeRemaining}</span>
-                </div>
+          {/* Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-6 rounded-lg bg-white p-6 shadow-sm">
+              <div className="mb-6 text-center">
+                <p className="mb-2 text-sm text-gray-500">Current Bid</p>
+                <p className="text-3xl font-bold text-primary-600">
+                  ${auction.currentBid || auction.startingBid}
+                </p>
+                {auction.highestBidder && (
+                  <p className="mt-1 text-sm text-gray-600">
+                    Highest bidder: {auction.highestBidder.name}
+                  </p>
+                )}
               </div>
-            </div>
 
-            {/* Place Bid */}
-            {auction.status === 'live' && (
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Place Your Bid</h3>
-                
-                <div className="space-y-4">
-                  <div>
-                    <label htmlFor="bidAmount" className="block text-sm font-medium text-gray-700 mb-2">
-                      Bid Amount ($)
-                    </label>
-                    <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                      <input
-                        type="number"
-                        id="bidAmount"
-                        value={bidAmount}
-                        onChange={(e) => setBidAmount(e.target.value)}
-                        min={auction.currentBid + 1}
-                        step="1"
-                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder={`Minimum $${auction.currentBid + 1}`}
-                      />
-                    </div>
-                  </div>
-                  
-                  <button
-                    onClick={handlePlaceBid}
-                    disabled={!bidAmount || parseFloat(bidAmount) <= auction.currentBid}
-                    className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Place Bid
-                  </button>
+              {auction.status === 'live' && timeRemaining > 0 && (
+                <div className="mb-6 rounded-lg bg-red-50 p-4">
+                  <p className="text-center text-sm font-medium text-red-600">
+                    Time Remaining:{' '}
+                    {Math.floor(timeRemaining / (1000 * 60 * 60))}h{' '}
+                    {Math.floor(
+                      (timeRemaining % (1000 * 60 * 60)) / (1000 * 60)
+                    )}
+                    m
+                  </p>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Bid History */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Bid History</h3>
-              
               <div className="space-y-3">
-                {auction.bids.map((bid) => (
-                  <div key={bid.id} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
-                    <div>
-                      <p className="font-medium text-gray-900">{bid.bidderName}</p>
-                      <p className="text-sm text-gray-500">{formatTime(bid.timestamp)}</p>
-                    </div>
-                    <span className="text-lg font-semibold text-green-600">${bid.amount}</span>
+                {session && auction.status === 'live' ? (
+                  <>
+                    <Button className="w-full" size="lg">
+                      Place Bid
+                    </Button>
+                    <p className="text-center text-xs text-gray-500">
+                      Minimum bid: $
+                      {(auction.currentBid || auction.startingBid) + 1}
+                    </p>
+                  </>
+                ) : !session ? (
+                  <div className="text-center">
+                    <p className="mb-3 text-sm text-gray-600">
+                      Sign in to place a bid
+                    </p>
+                    <Link href="/register">
+                      <Button className="w-full">Sign Up to Bid</Button>
+                    </Link>
                   </div>
-                ))}
+                ) : (
+                  <Button className="w-full" disabled>
+                    Auction{' '}
+                    {auction.status === 'upcoming' ? 'Not Started' : 'Ended'}
+                  </Button>
+                )}
+              </div>
+
+              <div className="mt-6 border-t pt-6 text-sm text-gray-600">
+                <div className="mb-2 flex justify-between">
+                  <span>Starting Bid:</span>
+                  <span>${auction.startingBid}</span>
+                </div>
+                <div className="mb-2 flex justify-between">
+                  <span>Total Bids:</span>
+                  <span>{auction.bids?.length || 0}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Ends:</span>
+                  <span>{new Date(auction.endTime).toLocaleDateString()}</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -1,301 +1,407 @@
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
-import { Trophy, Users, Hammer, Calendar, MapPin, ArrowRight, Star } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'next/link'
+import {
+  TrophyIcon,
+  UsersIcon,
+  GavelIcon,
+  CalendarIcon,
+  StarIcon,
+  ArrowRightIcon,
+} from 'lucide-react'
 
-interface TournamentStats {
-  totalPlayers: number;
-  totalAuctions: number;
-  totalRevenue: number;
-  activeAuctions: number;
-}
-
-export default function Home() {
-  const [stats, setStats] = useState<TournamentStats>({
-    totalPlayers: 0,
-    totalAuctions: 0,
-    totalRevenue: 0,
-    activeAuctions: 0
-  });
-
-  useEffect(() => {
-    // TODO: Fetch tournament stats from API
-    const mockStats: TournamentStats = {
-      totalPlayers: 45,
-      totalAuctions: 12,
-      totalRevenue: 1250,
-      activeAuctions: 3
-    };
-    setStats(mockStats);
-  }, []);
-
+export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
+    <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-green-600 to-blue-600 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-5xl font-bold mb-6">
-            Cricket Tournament Management
-          </h1>
-          <p className="text-xl mb-8 max-w-3xl mx-auto">
-            Join our comprehensive cricket tournament platform featuring player registration, 
-            live auctions, and real-time management tools for the ultimate cricket experience.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <Link 
-              href="/register"
-              className="bg-white text-green-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors inline-flex items-center justify-center"
-            >
-              Register for Tournament
-              <ArrowRight className="ml-2 w-4 h-4" />
-            </Link>
-            <Link 
-              href="/auctions"
-              className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-green-600 transition-colors inline-flex items-center justify-center"
-            >
-              View Live Auctions
-              <Hammer className="ml-2 w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="text-center">
-              <Users className="h-12 w-12 text-blue-500 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold text-gray-900">{stats.totalPlayers}+</h3>
-              <p className="text-gray-600">Registered Players</p>
-            </div>
-            <div className="text-center">
-              <Hammer className="h-12 w-12 text-green-500 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold text-gray-900">{stats.totalAuctions}</h3>
-              <p className="text-gray-600">Auction Items</p>
-            </div>
-            <div className="text-center">
-              <Trophy className="h-12 w-12 text-yellow-500 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold text-gray-900">1</h3>
-              <p className="text-gray-600">Tournament</p>
-            </div>
-            <div className="text-center">
-              <Calendar className="h-12 w-12 text-red-500 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold text-gray-900">{stats.activeAuctions}</h3>
-              <p className="text-gray-600">Live Auctions</p>
+      <section className="to-surface relative bg-gradient-to-br from-brand/10 via-background">
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="mb-6 text-4xl font-bold text-text-primary md:text-6xl">
+              CricLive
+            </h1>
+            <p className="mx-auto mb-8 max-w-3xl text-xl text-text-secondary md:text-2xl">
+              The ultimate platform for cricket club tournament management and
+              live auctions. Streamline your tournaments, engage your community,
+              and raise funds like never before.
+            </p>
+            <div className="flex flex-col justify-center gap-4 sm:flex-row">
+              <Link
+                href="/register/player"
+                className="btn-primary px-8 py-4 text-lg"
+              >
+                Join Tournament
+              </Link>
+              <Link href="/login" className="btn-secondary px-8 py-4 text-lg">
+                Sign In
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Tournament Features</h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Everything you need for a successful cricket tournament in one comprehensive platform
+      <section className="bg-surface py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-16 text-center">
+            <h2 className="mb-4 text-3xl font-bold text-text-primary md:text-4xl">
+              Everything You Need for Cricket Success
+            </h2>
+            <p className="mx-auto max-w-2xl text-lg text-text-secondary">
+              From player registration to live auctions, we've got all the tools
+              to make your cricket club thrive.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {/* Player Registration */}
-            <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                <Users className="w-6 h-6 text-blue-600" />
+            <div className="card text-center">
+              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
+                <UsersIcon className="h-8 w-8 text-brand" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-3">Player Registration</h3>
-              <p className="text-gray-600 mb-4">
-                Simple and secure player registration with mobile-friendly forms, 
-                automatic confirmations, and centralized data management.
+              <h3 className="mb-4 text-xl font-semibold text-text-primary">
+                Player Registration
+              </h3>
+              <p className="mb-6 text-text-secondary">
+                Simple, mobile-friendly registration process with comprehensive
+                player profiles, medical information, and tournament sign-up.
               </p>
-              <Link 
-                href="/register"
-                className="text-blue-600 hover:text-blue-700 font-medium inline-flex items-center"
+              <Link
+                href="/register/player"
+                className="inline-flex items-center font-medium text-brand hover:text-brand-hover"
               >
                 Register Now
-                <ArrowRight className="ml-1 w-4 h-4" />
+                <ArrowRightIcon className="ml-2 h-4 w-4" />
+              </Link>
+            </div>
+
+            {/* Tournament Management */}
+            <div className="card text-center">
+              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
+                <TrophyIcon className="h-8 w-8 text-brand" />
+              </div>
+              <h3 className="mb-4 text-xl font-semibold text-text-primary">
+                Tournament Management
+              </h3>
+              <p className="mb-6 text-text-secondary">
+                Complete tournament lifecycle management with team assignments,
+                scheduling, and real-time updates for organizers.
+              </p>
+              <Link
+                href="/owner"
+                className="inline-flex items-center font-medium text-brand hover:text-brand-hover"
+              >
+                Manage Tournaments
+                <ArrowRightIcon className="ml-2 h-4 w-4" />
               </Link>
             </div>
 
             {/* Live Auctions */}
-            <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <Hammer className="w-6 h-6 text-green-600" />
+            <div className="card text-center">
+              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
+                <GavelIcon className="h-8 w-8 text-brand" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-3">Live Auctions</h3>
-              <p className="text-gray-600 mb-4">
-                Real-time bidding platform with sub-500ms latency for fair and 
-                engaging auctions of cricket memorabilia and experiences.
+              <h3 className="mb-4 text-xl font-semibold text-text-primary">
+                Live Auctions
+              </h3>
+              <p className="mb-6 text-text-secondary">
+                Real-time bidding platform with sub-500ms latency, budget
+                management, and engaging fundraising experience.
               </p>
-              <Link 
+              <Link
                 href="/auctions"
-                className="text-green-600 hover:text-green-700 font-medium inline-flex items-center"
+                className="inline-flex items-center font-medium text-brand hover:text-brand-hover"
               >
-                View Auctions
-                <ArrowRight className="ml-1 w-4 h-4" />
-              </Link>
-            </div>
-
-            {/* Admin Dashboard */}
-            <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                <Trophy className="w-6 h-6 text-purple-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-3">Admin Dashboard</h3>
-              <p className="text-gray-600 mb-4">
-                Comprehensive management tools for tournament organizers including 
-                player rosters, auction management, and real-time analytics.
-              </p>
-              <Link 
-                href="/admin"
-                className="text-purple-600 hover:text-purple-700 font-medium inline-flex items-center"
-              >
-                Access Dashboard
-                <ArrowRight className="ml-1 w-4 h-4" />
+                Join Auction
+                <ArrowRightIcon className="ml-2 h-4 w-4" />
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Tournament Info */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      {/* How It Works */}
+      <section className="bg-background py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-16 text-center">
+            <h2 className="mb-4 text-3xl font-bold text-text-primary md:text-4xl">
+              How It Works
+            </h2>
+            <p className="mx-auto max-w-2xl text-lg text-text-secondary">
+              Get started in minutes with our simple three-step process
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <div className="text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
+                1
+              </div>
+              <h3 className="mb-3 text-xl font-semibold text-text-primary">
+                Register
+              </h3>
+              <p className="text-text-secondary">
+                Create your account and complete your player profile with all
+                necessary information.
+              </p>
+            </div>
+
+            <div className="text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
+                2
+              </div>
+              <h3 className="mb-3 text-xl font-semibold text-text-primary">
+                Join Tournament
+              </h3>
+              <p className="text-text-secondary">
+                Browse available tournaments and register for the ones that
+                interest you.
+              </p>
+            </div>
+
+            <div className="text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
+                3
+              </div>
+              <h3 className="mb-3 text-xl font-semibold text-text-primary">
+                Participate
+              </h3>
+              <p className="text-text-secondary">
+                Play in tournaments and participate in live auctions to support
+                your club.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="bg-surface py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 mb-6">About Our Tournament</h2>
-              <div className="space-y-4 text-gray-600">
-                <p>
-                  Join our premier cricket tournament featuring players of all skill levels. 
-                  Whether you're a beginner or an expert, there's a place for you in our 
-                  competitive yet friendly environment.
-                </p>
-                <p>
-                  Our tournament includes multiple divisions, professional umpiring, 
-                  and exciting prizes for winners. Plus, participate in our live auctions 
-                  to bid on exclusive cricket memorabilia and experiences.
-                </p>
-                <div className="flex items-center space-x-4 mt-6">
-                  <div className="flex items-center">
-                    <Star className="w-5 h-5 text-yellow-500 mr-2" />
-                    <span className="font-medium">Professional Umpiring</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Star className="w-5 h-5 text-yellow-500 mr-2" />
-                    <span className="font-medium">Multiple Divisions</span>
-                  </div>
-                </div>
+              <div className="mb-2 text-3xl font-bold text-brand md:text-4xl">
+                500+
+              </div>
+              <div className="text-text-secondary">Active Players</div>
+            </div>
+            <div>
+              <div className="mb-2 text-3xl font-bold text-brand md:text-4xl">
+                50+
+              </div>
+              <div className="text-text-secondary">Tournaments</div>
+            </div>
+            <div>
+              <div className="mb-2 text-3xl font-bold text-brand md:text-4xl">
+                $25K+
+              </div>
+              <div className="text-text-secondary">Funds Raised</div>
+            </div>
+            <div>
+              <div className="mb-2 text-3xl font-bold text-brand md:text-4xl">
+                99.9%
+              </div>
+              <div className="text-text-secondary">Uptime</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="bg-background py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-16 text-center">
+            <h2 className="mb-4 text-3xl font-bold text-text-primary md:text-4xl">
+              What Our Users Say
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <div className="card">
+              <div className="mb-4 flex items-center">
+                {[...Array(5)].map((_, i) => (
+                  <StarIcon
+                    key={i}
+                    className="h-5 w-5 fill-current text-yellow-400"
+                  />
+                ))}
+              </div>
+              <p className="mb-4 text-text-secondary">
+                "CricLive has transformed how we manage our cricket club. The
+                player registration is so smooth, and the live auctions are
+                incredibly engaging!"
+              </p>
+              <div className="font-medium text-text-primary">
+                - John Smith, Club Owner
               </div>
             </div>
-            <div className="bg-gray-100 rounded-lg p-8">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Tournament Details</h3>
-              <div className="space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Registration Fee:</span>
-                  <span className="font-medium">$25.00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Tournament Start:</span>
-                  <span className="font-medium">February 1, 2024</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Duration:</span>
-                  <span className="font-medium">6 Weeks</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Venue:</span>
-                  <span className="font-medium">Local Cricket Ground</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Format:</span>
-                  <span className="font-medium">T20</span>
-                </div>
+
+            <div className="card">
+              <div className="mb-4 flex items-center">
+                {[...Array(5)].map((_, i) => (
+                  <StarIcon
+                    key={i}
+                    className="h-5 w-5 fill-current text-yellow-400"
+                  />
+                ))}
               </div>
-              <Link 
-                href="/register"
-                className="block w-full mt-6 bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors text-center font-medium"
-              >
-                Register Now
-              </Link>
+              <p className="mb-4 text-text-secondary">
+                "As a player, I love how easy it is to register and stay updated
+                with tournament information. The mobile experience is
+                fantastic!"
+              </p>
+              <div className="font-medium text-text-primary">
+                - Sarah Johnson, Player
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="mb-4 flex items-center">
+                {[...Array(5)].map((_, i) => (
+                  <StarIcon
+                    key={i}
+                    className="h-5 w-5 fill-current text-yellow-400"
+                  />
+                ))}
+              </div>
+              <p className="mb-4 text-text-secondary">
+                "The live auction feature is a game-changer for fundraising.
+                Real-time bidding creates excitement and drives higher
+                participation."
+              </p>
+              <div className="font-medium text-text-primary">
+                - Mike Davis, Tournament Organizer
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-r from-green-600 to-blue-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold mb-4">Ready to Join?</h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Don't miss out on this exciting cricket tournament. Register now and be part of 
-            the action both on and off the field!
+      <section className="bg-brand/5 py-20">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 className="mb-6 text-3xl font-bold text-text-primary md:text-4xl">
+            Ready to Transform Your Cricket Club?
+          </h2>
+          <p className="mb-8 text-lg text-text-secondary">
+            Join thousands of cricket enthusiasts who are already using CricLive
+            to manage their tournaments and raise funds through live auctions.
           </p>
-          <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <Link 
-              href="/register"
-              className="bg-white text-green-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+          <div className="flex flex-col justify-center gap-4 sm:flex-row">
+            <Link
+              href="/register/player"
+              className="btn-primary px-8 py-4 text-lg"
             >
-              Register for Tournament
+              Get Started Free
             </Link>
-            <Link 
-              href="/auctions"
-              className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-green-600 transition-colors"
-            >
-              Browse Auctions
+            <Link href="/login" className="btn-secondary px-8 py-4 text-lg">
+              Sign In
             </Link>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <footer className="bg-surface border-t border-border py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
             <div>
-              <div className="flex items-center space-x-3 mb-4">
-                <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">C</span>
-                </div>
-                <span className="text-xl font-bold">CricLive</span>
-              </div>
-              <p className="text-gray-400">
-                Comprehensive cricket tournament management and live auction platform.
+              <h3 className="mb-4 text-lg font-semibold text-text-primary">
+                CricLive
+              </h3>
+              <p className="text-text-secondary">
+                The ultimate platform for cricket club tournament management and
+                live auctions.
               </p>
             </div>
+
             <div>
-              <h3 className="font-semibold mb-4">Quick Links</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link href="/register" className="hover:text-white">Register</Link></li>
-                <li><Link href="/auctions" className="hover:text-white">Auctions</Link></li>
-                <li><Link href="/admin" className="hover:text-white">Admin</Link></li>
-                <li><Link href="/matches" className="hover:text-white">Matches</Link></li>
+              <h4 className="mb-4 font-medium text-text-primary">Features</h4>
+              <ul className="space-y-2 text-text-secondary">
+                <li>
+                  <Link
+                    href="/register/player"
+                    className="hover:text-text-primary"
+                  >
+                    Player Registration
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/owner" className="hover:text-text-primary">
+                    Tournament Management
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/auctions" className="hover:text-text-primary">
+                    Live Auctions
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/club" className="hover:text-text-primary">
+                    Club Dashboard
+                  </Link>
+                </li>
               </ul>
             </div>
+
             <div>
-              <h3 className="font-semibold mb-4">Tournament</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link href="/register" className="hover:text-white">Player Registration</Link></li>
-                <li><Link href="/auctions" className="hover:text-white">Live Auctions</Link></li>
-                <li><Link href="/admin" className="hover:text-white">Tournament Management</Link></li>
-                <li><Link href="#" className="hover:text-white">Rules & Regulations</Link></li>
+              <h4 className="mb-4 font-medium text-text-primary">Support</h4>
+              <ul className="space-y-2 text-text-secondary">
+                <li>
+                  <Link href="/help" className="hover:text-text-primary">
+                    Help Center
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="hover:text-text-primary">
+                    Contact Us
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy" className="hover:text-text-primary">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="hover:text-text-primary">
+                    Terms of Service
+                  </Link>
+                </li>
               </ul>
             </div>
+
             <div>
-              <h3 className="font-semibold mb-4">Contact</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li>Email: info@criclive.com</li>
-                <li>Phone: +1 234 567 890</li>
-                <li>Address: Cricket Ground, Sports City</li>
+              <h4 className="mb-4 font-medium text-text-primary">Connect</h4>
+              <ul className="space-y-2 text-text-secondary">
+                <li>
+                  <Link href="/about" className="hover:text-text-primary">
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog" className="hover:text-text-primary">
+                    Blog
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/careers" className="hover:text-text-primary">
+                    Careers
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/press" className="hover:text-text-primary">
+                    Press
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+
+          <div className="mt-8 border-t border-border pt-8 text-center text-text-secondary">
             <p>&copy; 2024 CricLive. All rights reserved.</p>
           </div>
         </div>
       </footer>
     </div>
-  );
+  )
 }
